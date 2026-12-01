@@ -1,5 +1,6 @@
 # colocar as funções do código aqui
 import sqlite3
+import random
 
 conn = sqlite3.connect('musicas.db')
 conn.execute("PRAGMA foreign_keys = ON")
@@ -186,3 +187,33 @@ def ver_musica():
     print(f"Link: {musica['link']}")
     print(f"Significado: {musica['sig']}")
     print(f"História: {musica['hist']}")
+
+def supreender ():
+    musica = conn.execute(
+        """SELECT musicas.titulo AS musica,
+                  artista.nome AS artista,
+                  albuns.titulo AS album,
+                  musicas.letra,
+                  musicas.link,
+                  musicas.significado AS sig,
+                  musicas.historia AS hist
+           FROM musicas
+           JOIN albuns ON musicas.albuns_id = albuns.id
+           JOIN artista ON albuns.artista_id = artista.id
+           ORDER BY RANDOM()
+           LIMIT 1"""
+    ).fetchone()
+
+    if musica is None:
+        print("Nenhuma música cadastrada.")
+        return
+
+    print("\n=== Música surpresa ===")
+    print(f"Música: {musica['musica']}")
+    print(f"Artista: {musica['artista']}")
+    print(f"Álbum: {musica['album']}")
+    print(f"Letra: {musica['letra']}")
+    print(f"Link: {musica['link']}")
+    print(f"Significado: {musica['sig']}")
+    print(f"História: {musica['hist']}")
+    
