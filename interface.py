@@ -227,6 +227,101 @@ def pesquisar():
 
         botao.pack(fill="x", pady=5)
 
+def mostrar_detalhes(musica_id):
+
+    musica = buscar_musica_por_id(musica_id)
+
+    if musica is None:
+        messagebox.showerror(
+            "Erro",
+            "Não foi possível encontrar essa música."
+        )
+        return
+
+    limpar_conteudo()
+
+    # Botão voltar
+    tk.Button(
+        conteudo,
+        text="← Voltar para pesquisa",
+        font=("Arial", 10),
+        fg=LILAS,
+        bg=ROXO_ESCURO,
+        activebackground=ROXO,
+        activeforeground=DOURADO,
+        relief="flat",
+        cursor="hand2",
+        command=lambda: mostrar_tela("pesquisar")
+    ).pack(anchor="w", pady=(10, 20))
+
+    # Nome da música
+    tk.Label(
+        conteudo,
+        text=musica["musica"],
+        font=("Arial", 25, "bold"),
+        fg=BRANCO,
+        bg=ROXO_ESCURO
+    ).pack(anchor="w")
+
+    # Artista
+    tk.Label(
+        conteudo,
+        text=f"{musica['artista']}  •  {musica['album']}",
+        font=("Arial", 12),
+        fg=DOURADO,
+        bg=ROXO_ESCURO
+    ).pack(anchor="w", pady=(5, 5))
+
+    # Ano do álbum
+    ano = musica["ano"] or "Ano não informado"
+
+    tk.Label(
+        conteudo,
+        text=str(ano),
+        font=("Arial", 10),
+        fg=CINZA,
+        bg=ROXO_ESCURO
+    ).pack(anchor="w", pady=(0, 20))
+
+    # Área de informações
+    informacoes = [
+        ("Letra da música", musica["letra"]),
+        ("Significado", musica["sig"]),
+        ("História da música", musica["hist"]),
+        ("Contexto do álbum", musica["contexto"])
+    ]
+
+    for titulo, texto in informacoes:
+
+        tk.Label(
+            conteudo,
+            text=titulo,
+            font=("Arial", 15, "bold"),
+            fg=LILAS,
+            bg=ROXO_ESCURO
+        ).pack(anchor="w", pady=(12, 5))
+
+        campo = tk.Text(
+            conteudo,
+            height=5,
+            wrap="word",
+            font=("Arial", 11),
+            fg=BRANCO,
+            bg=ROXO_CARTAO,
+            relief="flat",
+            padx=12,
+            pady=10
+        )
+
+        campo.pack(fill="x")
+
+        campo.insert(
+            "1.0",
+            texto or "Informação ainda não cadastrada."
+        )
+
+        campo.config(state="disabled")
+        
 def tela_pesquisar():
 
     titulo = tk.Label(
