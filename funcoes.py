@@ -217,3 +217,29 @@ def supreender ():
     print(f"Significado: {musica['sig']}")
     print(f"História: {musica['hist']}")
     
+def deletar_musica():
+    termo = input("Digite o nome da música, artista ou álbum para deletar: ").strip()
+    if not termo:
+        print("Digite algo para pesquisar.")
+        return
+
+    resultados = pesquisar_musicas(termo)
+
+    if not resultados:
+        print("Nenhuma música encontrada.")
+        return
+
+    print("\nResultados:")
+    for i, r in enumerate(resultados, start=1):
+        print(f"{i} - {r['musica']} - {r['artista']} ({r['album']})")
+
+    escolha = input("\nDigite o número da música que deseja deletar: ")
+    if not escolha.isdigit() or not (1 <= int(escolha) <= len(resultados)):
+        print("Opção inválida.")
+        return
+
+    musica_id = resultados[int(escolha) - 1]['id']
+
+    conn.execute("DELETE FROM musicas WHERE id = ?", (musica_id,))
+    conn.commit()
+    print("Música deletada com sucesso.")
