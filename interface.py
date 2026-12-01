@@ -1,7 +1,7 @@
 
 import tkinter as tk
 from tkinter import ttk, messagebox
-
+from funcoes import pesquisar_musicas, buscar_musica_por_id
 
 # ==========================================
 # 1. CORES DO MUSICBASE
@@ -183,18 +183,49 @@ def pesquisar():
 
     termo = entrada_pesquisa.get().strip()
 
-    if termo == "":
+    if not termo:
         messagebox.showwarning(
             "Atenção",
-            "Digite o nome de uma música!"
+            "Digite algo para pesquisar!"
+        )
+        return
+
+    for elemento in area_resultados.winfo_children():
+        elemento.destroy()
+
+    resultados = pesquisar_musicas(termo)
+
+    if not resultados:
+        tk.Label(
+            area_resultados,
+            text="Nenhuma música encontrada.",
+            font=("Arial", 12),
+            fg=CINZA,
+            bg=ROXO_ESCURO
+        ).pack(anchor="w")
+
+        return
+
+    for musica in resultados:
+
+        botao = tk.Button(
+            area_resultados,
+            text=f"{musica['musica']}  •  {musica['artista']}  —  {musica['album']}",
+            font=("Arial", 11, "bold"),
+            fg=BRANCO,
+            bg=ROXO_CARTAO,
+            activebackground=ROXO,
+            activeforeground=DOURADO,
+            relief="flat",
+            anchor="w",
+            padx=20,
+            pady=15,
+            cursor="hand2",
+            command=lambda id_musica=musica["id"]:
+                mostrar_detalhes(id_musica)
         )
 
-    else:
-        messagebox.showinfo(
-            "Pesquisa",
-            f"Você pesquisou: {termo}"
-        )
-
+        botao.pack(fill="x", pady=5)
 
 def tela_pesquisar():
 
@@ -272,6 +303,19 @@ def tela_pesquisar():
         anchor="w"
     )
 
+    global area_resultados
+
+    area_resultados = tk.Frame(
+        conteudo,
+        bg=ROXO_ESCURO
+    )
+
+    area_resultados.pack(
+        fill="both",
+        expand=True,
+        anchor="w",
+        pady=15
+    )
 
 # ==========================================
 # 8. TELA TOP 10
