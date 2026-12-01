@@ -1,8 +1,10 @@
 # colocar as funções do código aqui
 import sqlite3
 import random
-
 conn = sqlite3.connect('musicas.db')
+
+conn.row_factory = sqlite3.Row
+
 conn.execute("PRAGMA foreign_keys = ON")
 
 
@@ -143,6 +145,35 @@ def pesquisar_musicas(termo, limite=5):
         )
     ).fetchall()
 
+def buscar_musica_por_id(musica_id):
+
+    return conn.execute(
+        """
+        SELECT
+            musicas.id,
+            musicas.titulo AS musica,
+            artista.nome AS artista,
+            albuns.titulo AS album,
+            albuns.ano AS ano,
+            albuns.contexto AS contexto,
+            musicas.letra AS letra,
+            musicas.link AS link,
+            musicas.significado AS sig,
+            musicas.historia AS hist
+
+        FROM musicas
+
+        JOIN albuns
+            ON musicas.albuns_id = albuns.id
+
+        JOIN artista
+            ON albuns.artista_id = artista.id
+
+        WHERE musicas.id = ?
+        """,
+        (musica_id,)
+    ).fetchone()
+    
 def ver_musica():
     termo = input("Digite o nome da música, artista ou álbum: ").strip()
     if not termo:
