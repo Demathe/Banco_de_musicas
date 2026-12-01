@@ -1,4 +1,3 @@
-
 import sqlite3 as sqlite
 
 while True:
