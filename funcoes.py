@@ -3,8 +3,8 @@ import sqlite3
 import random
 
 conn = sqlite3.connect('musicas.db')
+conn.row_factory = sqlite3.Row
 conn.execute("PRAGMA foreign_keys = ON")
-
 
 def adicionar_artista(nome, genero=None, historia=None):
     try:
@@ -143,6 +143,23 @@ def pesquisar_musicas(termo, limite=5):
         )
     ).fetchall()
 
+def buscar_musica_por_id(musica_id):
+    return conn.execute(
+        """SELECT musicas.id,
+                  musicas.titulo AS musica,
+                  artista.nome AS artista,
+                  albuns.titulo AS album,
+                  musicas.letra,
+                  musicas.link,
+                  musicas.significado AS sig,
+                  musicas.historia AS hist
+           FROM musicas
+           JOIN albuns ON musicas.albuns_id = albuns.id
+           JOIN artista ON albuns.artista_id = artista.id
+           WHERE musicas.id = ?""",
+        (musica_id,)
+    ).fetchone()
+
 def ver_musica():
     termo = input("Digite o nome da música, artista ou álbum: ").strip()
     if not termo:
@@ -187,59 +204,3 @@ def ver_musica():
     print(f"Link: {musica['link']}")
     print(f"Significado: {musica['sig']}")
     print(f"História: {musica['hist']}")
-
-def supreender ():
-    musica = conn.execute(
-        """SELECT musicas.titulo AS musica,
-                  artista.nome AS artista,
-                  albuns.titulo AS album,
-                  musicas.letra,
-                  musicas.link,
-                  musicas.significado AS sig,
-                  musicas.historia AS hist
-           FROM musicas
-           JOIN albuns ON musicas.albuns_id = albuns.id
-           JOIN artista ON albuns.artista_id = artista.id
-           ORDER BY RANDOM()
-           LIMIT 1"""
-    ).fetchone()
-
-    if musica is None:
-        print("Nenhuma música cadastrada.")
-        return
-
-    print("\n=== Música surpresa ===")
-    print(f"Música: {musica['musica']}")
-    print(f"Artista: {musica['artista']}")
-    print(f"Álbum: {musica['album']}")
-    print(f"Letra: {musica['letra']}")
-    print(f"Link: {musica['link']}")
-    print(f"Significado: {musica['sig']}")
-    print(f"História: {musica['hist']}")
-    
-def deletar_musica():
-    termo = input("Digite o nome da música, artista ou álbum para deletar: ").strip()
-    if not termo:
-        print("Digite algo para pesquisar.")
-        return
-
-    resultados = pesquisar_musicas(termo)
-
-    if not resultados:
-        print("Nenhuma música encontrada.")
-        return
-
-    print("\nResultados:")
-    for i, r in enumerate(resultados, start=1):
-        print(f"{i} - {r['musica']} - {r['artista']} ({r['album']})")
-
-    escolha = input("\nDigite o número da música que deseja deletar: ")
-    if not escolha.isdigit() or not (1 <= int(escolha) <= len(resultados)):
-        print("Opção inválida.")
-        return
-
-    musica_id = resultados[int(escolha) - 1]['id']
-
-    conn.execute("DELETE FROM musicas WHERE id = ?", (musica_id,))
-    conn.commit()
-    print("Música deletada com sucesso.")
